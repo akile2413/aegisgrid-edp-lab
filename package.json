@@ -1,0 +1,12 @@
+{
+  "name": "aegisgrid-edp-lab",
+  "version": "1.0.0",
+  "description": "Decoupled incident telemetry and alert system for IT 307 Module IV",
+  "type": "module",
+  "scripts": {
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
