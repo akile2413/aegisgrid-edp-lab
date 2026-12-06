@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AegisGrid | Incident Dashboard</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 760px; margin: 2rem auto; padding: 0 1rem; }
+    .controls { display: flex; flex-wrap: wrap; gap: .5rem; margin: 1rem 0; }
+    button { padding: .65rem 1rem; cursor: pointer; }
+    #alerts { display: grid; gap: .75rem; }
+    .incident-widget { border: 1px solid #9ca3af; border-left: 5px solid #2563eb; padding: 1rem; border-radius: .4rem; }
+    .incident-widget[role="alert"] { border-left-color: #dc2626; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>AegisGrid Emergency Operations Dashboard</h1>
+    <p>Sample dashboard for synthetic incident telemetry.</p>
+    <div class="controls">
+      <button id="normal-trigger" type="button">Trigger normal alert</button>
+      <button id="critical-trigger" type="button">Trigger critical alert</button>
+      <button id="resolve-trigger" type="button">Resolve latest alert</button>
+    </div>
+    <div id="status" role="status" aria-live="polite"></div>
+    <section id="alerts" aria-label="Active incident alerts"></section>
+  </main>
+  <script type="module">
+    import { AlertStateModel } from "./AlertStateModel.js";
+    import { IncidentWidget } from "./IncidentWidget.js";
+
+    const model = new AlertStateModel();
+    const alerts = document.querySelector("#alerts");
+    const status = document.querySelector("#status");
+    const widgets = new Map();
+    let counter = 0;
+    let latestId = null;
+
+    model.addEventListener("alert:triggered", (event) => {
+      const widget = new IncidentWidget(model, alerts);
+      widgets.set(event.detail.incidentId, widget);
+      status.textContent = `New ${event.detail.severity} incident received.`;
+    });
+
+    model.addEventListener("alert:resolved", (event) => {
+      status.textContent = `Incident ${event.detail.incidentId} resolved.`;
+    });
+
+    document.querySelector("#normal-trigger").addEventListener("click", () => {
+      latestId = `INC-${++counter}`;
+      model.triggerAlert(latestId, "normal", "Routine sensor reading received.");
+    });
+
+    document.querySelector("#critical-trigger").addEventListener("click", () => {
+      latestId = `INC-${++counter}`;
+      model.triggerAlert(latestId, "critical", "Infrastructure reading exceeded the safe threshold.");
+    });
+
+    document.querySelector("#resolve-trigger").addEventListener("click", () => {
+      if (latestId) model.resolveAlert(latestId);
+      else status.textContent = "There is no incident to resolve.";
+    });
+  </script>
+</body>
+</html>
